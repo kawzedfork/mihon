@@ -579,6 +579,7 @@ class ReaderActivity : BaseActivity() {
 
         if (showCommentsDialog) {
             val chapterUrl = assistUrl
+            var cleanMode by remember { mutableStateOf(true) }
             Dialog(
                 onDismissRequest = { showCommentsDialog = false },
                 properties = DialogProperties(usePlatformDefaultWidth = false),
@@ -615,6 +616,9 @@ class ReaderActivity : BaseActivity() {
                                     maxLines = 1,
                                     modifier = Modifier.weight(1f),
                                 )
+                                androidx.compose.material3.TextButton(onClick = { cleanMode = !cleanMode }) {
+                                    Text(if (cleanMode) "Web Penuh" else "Fokus Komen")
+                                }
                                 androidx.compose.material3.TextButton(onClick = { showCommentsDialog = false }) {
                                     Text("Tutup")
                                 }
@@ -638,17 +642,46 @@ class ReaderActivity : BaseActivity() {
                                             webViewClient = object : WebViewClient() {
                                                 override fun onPageFinished(view: WebView?, url: String?) {
                                                     super.onPageFinished(view, url)
-                                                    val jsScrollToComments = """
+                                                    val jsSmartFocus = """
                                                         (function() {
-                                                            var el = document.getElementById('comments') ||
-                                                                     document.querySelector('[class*="comment"]') ||
-                                                                     document.getElementById('disqus_thread');
-                                                            if (el) {
-                                                                el.scrollIntoView({behavior: 'smooth', block: 'start'});
-                                                            }
+                                                            var attempts = 0;
+                                                            var timer = setInterval(function() {
+                                                                attempts++;
+                                                                var target = null;
+                                                                var headings = document.querySelectorAll('h1, h2, h3, h4, div, p, span');
+                                                                for (var i = 0; i < headings.length; i++) {
+                                                                    var txt = (headings[i].innerText || '').trim();
+                                                                    if (txt === 'Reaksi Chapter' || txt === 'Komentar Chapter') {
+                                                                        target = headings[i];
+                                                                        break;
+                                                                    }
+                                                                }
+                                                                if (!target) {
+                                                                    target = document.getElementById('comments') ||
+                                                                             document.querySelector('[class*="comment"]') ||
+                                                                             document.getElementById('disqus_thread');
+                                                                }
+                                                                if (target) {
+                                                                    target.scrollIntoView({behavior: 'auto', block: 'start'});
+                                                                    if (${cleanMode}) {
+                                                                        var imgs = document.querySelectorAll('img');
+                                                                        for (var j = 0; j < imgs.length; j++) {
+                                                                            if (imgs[j].naturalHeight > 300 || imgs[j].clientHeight > 300) {
+                                                                                imgs[j].style.display = 'none';
+                                                                            }
+                                                                        }
+                                                                        var navs = document.querySelectorAll('header, nav');
+                                                                        for (var k = 0; k < navs.length; k++) {
+                                                                            navs[k].style.display = 'none';
+                                                                        }
+                                                                    }
+                                                                    if (attempts > 8) clearInterval(timer);
+                                                                }
+                                                                if (attempts > 25) clearInterval(timer);
+                                                            }, 400);
                                                         })();
                                                     """.trimIndent()
-                                                    view?.evaluateJavascript(jsScrollToComments, null)
+                                                    view?.evaluateJavascript(jsSmartFocus, null)
                                                 }
                                             }
                                             loadUrl(chapterUrl)
