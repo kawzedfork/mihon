@@ -38,8 +38,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -47,8 +45,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -589,34 +585,38 @@ class ReaderActivity : BaseActivity() {
             ) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.BottomCenter,
+                    contentAlignment = androidx.compose.ui.Alignment.BottomCenter,
                 ) {
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
                             .fillMaxHeight(0.65f),
-                        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+                        shape = RoundedCornerShape(
+                            topStart = 20.androidx.compose.ui.unit.dp,
+                            topEnd = 20.androidx.compose.ui.unit.dp,
+                        ),
                         color = MaterialTheme.colorScheme.surface,
-                        tonalElevation = 6.dp,
+                        tonalElevation = 6.androidx.compose.ui.unit.dp,
                     ) {
                         Column(modifier = Modifier.fillMaxSize()) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                                    .padding(
+                                        horizontal = 16.androidx.compose.ui.unit.dp,
+                                        vertical = 4.androidx.compose.ui.unit.dp,
+                                    ),
                                 horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
+                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                             ) {
                                 Text(
                                     text = state.currentChapter?.chapter?.name ?: "Komentar",
                                     style = MaterialTheme.typography.titleMedium,
                                     maxLines = 1,
+                                    modifier = Modifier.weight(1f),
                                 )
-                                IconButton(onClick = { showCommentsDialog = false }) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Close,
-                                        contentDescription = "Tutup",
-                                    )
+                                androidx.compose.material3.TextButton(onClick = { showCommentsDialog = false }) {
+                                    Text("Tutup")
                                 }
                             }
 
@@ -658,7 +658,7 @@ class ReaderActivity : BaseActivity() {
                             } else {
                                 Box(
                                     modifier = Modifier.fillMaxSize(),
-                                    contentAlignment = Alignment.Center,
+                                    contentAlignment = androidx.compose.ui.Alignment.Center,
                                 ) {
                                     Text("URL Chapter tidak tersedia")
                                 }
