@@ -642,43 +642,74 @@ class ReaderActivity : BaseActivity() {
                                             webViewClient = object : WebViewClient() {
                                                 override fun onPageFinished(view: WebView?, url: String?) {
                                                     super.onPageFinished(view, url)
-                                                    val jsSmartFocus = """
+                                                                                                        val jsSmartFocus = """
                                                         (function() {
                                                             var attempts = 0;
                                                             var timer = setInterval(function() {
                                                                 attempts++;
                                                                 var target = null;
+
                                                                 var headings = document.querySelectorAll('h1, h2, h3, h4, div, p, span');
                                                                 for (var i = 0; i < headings.length; i++) {
                                                                     var txt = (headings[i].innerText || '').trim();
                                                                     if (txt === 'Reaksi Chapter' || txt === 'Komentar Chapter') {
-                                                                        target = headings[i];
+                                                                        target = headings[i].parentElement || headings[i];
                                                                         break;
                                                                     }
                                                                 }
+
                                                                 if (!target) {
-                                                                    target = document.getElementById('comments') ||
-                                                                             document.querySelector('[class*="comment"]') ||
-                                                                             document.getElementById('disqus_thread');
-                                                                }
-                                                                if (target) {
-                                                                    target.scrollIntoView({behavior: 'auto', block: 'start'});
-                                                                    if (${cleanMode}) {
-                                                                        var imgs = document.querySelectorAll('img');
-                                                                        for (var j = 0; j < imgs.length; j++) {
-                                                                            if (imgs[j].naturalHeight > 300 || imgs[j].clientHeight > 300) {
-                                                                                imgs[j].style.display = 'none';
-                                                                            }
-                                                                        }
-                                                                        var navs = document.querySelectorAll('header, nav');
-                                                                        for (var k = 0; k < navs.length; k++) {
-                                                                            navs[k].style.display = 'none';
+                                                                    var selectors = [
+                                                                        '#disqus_thread',
+                                                                        '#comments',
+                                                                        '.comments-area',
+                                                                        '#respond',
+                                                                        '#wpdiscuz-comment-container',
+                                                                        '#wpdcom',
+                                                                        '.giscus',
+                                                                        '.utterances',
+                                                                        '[id*="comment"]',
+                                                                        '[class*="comment-section"]',
+                                                                        '[class*="comments"]'
+                                                                    ];
+                                                                    for (var s = 0; s < selectors.length; s++) {
+                                                                        var found = document.querySelector(selectors[s]);
+                                                                        if (found) {
+                                                                            target = found;
+                                                                            break;
                                                                         }
                                                                     }
-                                                                    if (attempts > 8) clearInterval(timer);
+                                                                }
+
+                                                                if (${cleanMode}) {
+                                                                    var commonReaders = document.querySelectorAll('#readerarea, .reading-content, .chapter-content, #chapter-images');
+                                                                    for (var r = 0; r < commonReaders.length; r++) {
+                                                                        commonReaders[r].remove();
+                                                                    }
+
+                                                                    var containers = document.querySelectorAll('div, section');
+                                                                    for (var c = 0; c < containers.length; c++) {
+                                                                        var box = containers[c];
+                                                                        if (target && (box.contains(target) || target.contains(box))) continue;
+                                                                        var directImgs = box.querySelectorAll('img');
+                                                                        if (directImgs.length >= 4 && box.innerText.trim().length < 150) {
+                                                                            box.remove();
+                                                                        }
+                                                                    }
+
+                                                                    var junk = document.querySelectorAll('header, nav, footer, iframe[src*="ads"], [class*="ads"], [id*="ads"], [class*="banner"]');
+                                                                    for (var j = 0; j < junk.length; j++) {
+                                                                        if (target && (junk[j].contains(target) || target.contains(junk[j]))) continue;
+                                                                        junk[j].style.display = 'none';
+                                                                    }
+                                                                }
+
+                                                                if (target) {
+                                                                    target.scrollIntoView({behavior: 'auto', block: 'start'});
+                                                                    if (attempts > 10) clearInterval(timer);
                                                                 }
                                                                 if (attempts > 25) clearInterval(timer);
-                                                            }, 400);
+                                                            }, 350);
                                                         })();
                                                     """.trimIndent()
                                                     view?.evaluateJavascript(jsSmartFocus, null)
