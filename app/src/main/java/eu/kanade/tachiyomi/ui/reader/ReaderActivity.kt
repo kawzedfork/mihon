@@ -592,19 +592,19 @@ class ReaderActivity : BaseActivity() {
                             .fillMaxWidth()
                             .fillMaxHeight(0.65f),
                         shape = RoundedCornerShape(
-                            topStart = 20.androidx.compose.ui.unit.dp,
-                            topEnd = 20.androidx.compose.ui.unit.dp,
+                            topStart = 20.dp,
+                            topEnd = 20.dp,
                         ),
                         color = MaterialTheme.colorScheme.surface,
-                        tonalElevation = 6.androidx.compose.ui.unit.dp,
+                        tonalElevation = 6.dp,
                     ) {
                         Column(modifier = Modifier.fillMaxSize()) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(
-                                        horizontal = 16.androidx.compose.ui.unit.dp,
-                                        vertical = 4.androidx.compose.ui.unit.dp,
+                                        horizontal = 16.dp,
+                                        vertical = 4.dp,
                                     ),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
